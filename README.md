@@ -53,4 +53,12 @@ python -m http.server 8000
 
 APK 由 `.github/workflows/android.yml` 编译，改动 `index.html` / `sw.js` / 图标 / Capacitor 配置后会自动重编；也可以在 Actions 页手动 `Run workflow`。
 
+同时每次构建会把 APK 发布到固定 Release（`latest` tag），可以直接下载：
+
+```
+https://github.com/bihailantian655/xuanqi-chess/releases/latest/download/xuanqi-chess.apk
+```
+
+APK 启动后每天会检查一次该 Release，发现新版本会弹窗提示下载（GitHub 不可达时静默跳过）。
+
 工作流做了完整性校验（关键文件存在、棋盘 canvas 存在、manifest 已注入），校验不通过就不会部署。

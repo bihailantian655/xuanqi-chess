@@ -14,7 +14,7 @@ on:
       - '.github/workflows/android.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-apk
@@ -72,3 +72,14 @@ jobs:
           name: xuanqi-android-apk
           path: out/xuanqi-chess.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: 玄棋 · Android 最新版
+          body: |
+            自动构建：${{ github.sha }}
+            提交：${{ github.event.head_commit.message }}
+          files: out/xuanqi-chess.apk
+          overwrite_files: true
