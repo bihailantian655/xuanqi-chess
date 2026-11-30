@@ -2558,10 +2558,14 @@ $('wave').style.opacity=G.sound?1:.2;
 refreshSetupUI();
 resize();updateAll();requestAnimationFrame(loop);
 
-/* ---------- 新版本检测：APK 启动时查询 GitHub Release ---------- */
+/* ---------- 新版本检测：优先 Gitee（国内直连），失败退回 GitHub ----------
+   所有请求都带短超时且静默失败：网络不通时完全不影响下棋。 */
 const UPDATE_REPO='bihailantian655/xuanqi-chess';
+const GITEE_REPO='bihailantian655/xuanqi-chess';
 const UPDATE_KEY='xuanqi-update-seen';
 const UPDATE_DAY='xuanqi-update-check-day';
+const GITEE_APK='https://gitee.com/'+GITEE_REPO+'/raw/master/apk/xuanqi-chess.apk';
+const GITHUB_APK='https://github.com/'+UPDATE_REPO+'/releases/latest/download/xuanqi-chess.apk';
 function openExternal(url){
   try{
     const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;
@@ -2569,19 +2573,33 @@ function openExternal(url){
   }catch(e){}
   try{window.open(url,'_system');}catch(e){location.href=url;}
 }
-function showUpdateNotice(date,url){
+async function fetchJSON(url,ms){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),ms||5000);
+  try{
+    const r=await fetch(url,{signal:ctrl.signal,cache:'no-store'});
+    if(!r.ok)return null;
+    return await r.json();
+  }catch(e){return null;}
+  finally{clearTimeout(timer);}
+}
+function showUpdateNotice(date,url,source){
   if($('updateModal'))return;
   const d=document.createElement('div');
   d.className='modal on';d.id='updateModal';
+  const alt=source==='Gitee'
+    ? '<div style="margin-top:10px"><button class="ghost-btn" id="updateAlt" style="width:100%;font-size:12px">备用：从 GitHub 下载</button></div>'
+    : '';
   d.innerHTML='<div class="card"><h2>发现新版本</h2>'+
-    '<div class="sub">GitHub 上有新的安装包（'+date+'）</div>'+
+    '<div class="sub">'+source+' 上有新的安装包（'+date+'）</div>'+
     '<div class="intro" style="margin:14px 0 18px;line-height:1.7">下载后重新安装即可更新，棋谱进度与设置会保留。</div>'+
-    '<div style="display:flex;gap:10px">'+
-    '<button class="ghost-btn" id="updateLater" style="flex:1">稍后再说</button>'+
-    '<button class="solid-btn" id="updateNow" style="flex:1">下载安装</button></div></div>';
+    '<button class="solid-btn" id="updateNow" style="width:100%">下载安装</button>'+
+    alt+
+    '<button class="ghost-btn" id="updateLater" style="width:100%;margin-top:10px">稍后再说</button></div>';
   document.body.appendChild(d);
   $('updateLater').onclick=()=>d.remove();
   $('updateNow').onclick=()=>{openExternal(url);d.remove();};
+  if($('updateAlt'))$('updateAlt').onclick=()=>{openExternal(GITHUB_APK);d.remove();};
 }
 async function checkUpdate(){
   if(!window.Capacitor)return;  // 只在 APK 内提示，网页版不打扰
@@ -2589,20 +2607,27 @@ async function checkUpdate(){
   let last='';try{last=localStorage.getItem(UPDATE_DAY)||'';}catch(e){}
   if(last===day)return;  // 每天最多检查一次
   try{localStorage.setItem(UPDATE_DAY,day);}catch(e){}
-  const ctrl=new AbortController();
-  const timer=setTimeout(()=>ctrl.abort(),8000);
-  try{
-    const r=await fetch('https://api.github.com/repos/'+UPDATE_REPO+'/releases/latest',{signal:ctrl.signal,cache:'no-store'});
-    if(!r.ok)return;
-    const rel=await r.json();
-    const a=(rel.assets||[]).find(x=>x.name==='xuanqi-chess.apk');
-    if(!a)return;
-    const stamp=a.updated_at||rel.published_at||'';
-    if(!stamp)return;
-    let seen='';try{seen=localStorage.getItem(UPDATE_KEY)||'';}catch(e){}
-    if(seen&&seen!==stamp)showUpdateNotice(stamp.slice(0,10),a.browser_download_url);
-    try{localStorage.setItem(UPDATE_KEY,stamp);}catch(e){}
-  }catch(e){}finally{clearTimeout(timer);}
+  const nonce=Date.now();
+  let stamp='',url='',date='',source='Gitee';
+  // 1) Gitee 主源
+  const v=await fetchJSON('https://gitee.com/'+GITEE_REPO+'/raw/master/apk/version.json?t='+nonce,5000);
+  if(v&&v.time){
+    stamp=String(v.time);date=stamp.slice(0,10);
+    url=GITEE_APK+'?t='+nonce;
+  }else{
+    // 2) GitHub 备用
+    const rel=await fetchJSON('https://api.github.com/repos/'+UPDATE_REPO+'/releases/latest',5000);
+    const a=rel&&(rel.assets||[]).find(x=>x.name==='xuanqi-chess.apk');
+    if(a){
+      stamp=String(a.updated_at||rel.published_at||'');
+      date=stamp.slice(0,10);url=a.browser_download_url;source='GitHub';
+    }
+  }
+  if(!stamp)return;  // 两个源都不通：静默，不影响游戏
+  let seen='';try{seen=localStorage.getItem(UPDATE_KEY)||'';}catch(e){}
+  const isNew=!!seen&&seen!==stamp;
+  try{localStorage.setItem(UPDATE_KEY,stamp);}catch(e){}
+  if(isNew)showUpdateNotice(date,url,source);
 }
 setTimeout(checkUpdate,1500);
 </script>

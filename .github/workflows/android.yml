@@ -83,3 +83,29 @@ jobs:
             提交：${{ github.event.head_commit.message }}
           files: out/xuanqi-chess.apk
           overwrite_files: true
+
+      - name: Sync APK to Gitee (国内下载源)
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          if [ -z "$GITEE_TOKEN" ]; then
+            echo "GITEE_TOKEN 未配置，跳过 Gitee 同步"
+            exit 0
+          fi
+          USER="bihailantian655"
+          REPO="xuanqi-chess"
+          STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          SHA="${GITHUB_SHA::7}"
+          rm -rf gitee-sync
+          mkdir -p gitee-sync/apk
+          cp out/xuanqi-chess.apk gitee-sync/apk/
+          printf '{"sha":"%s","time":"%s"}\n' "$SHA" "$STAMP" > gitee-sync/apk/version.json
+          cd gitee-sync
+          git init -q
+          git checkout -q -b master
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add apk/
+          git commit -q -m "sync APK $SHA"
+          git push -q -f "https://${USER}:${GITEE_TOKEN}@gitee.com/${USER}/${REPO}.git" HEAD:master
+          echo "Gitee APK: https://gitee.com/${USER}/${REPO}/raw/master/apk/xuanqi-chess.apk"
