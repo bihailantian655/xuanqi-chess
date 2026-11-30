@@ -3,5 +3,6 @@ Thumbs.db
 *.log
 *.zip
 dist/
+www/
 node_modules/
 chrome-*/

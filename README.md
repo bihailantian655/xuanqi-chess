@@ -19,7 +19,7 @@ https://<你的用户名>.github.io/xuanqi-chess/
 - 六大对局模式：经典 / 限时 / 等级 / 让子 / 训练闯关 / 自由对局
 - 91 关古谱残局，连将杀训练与选关
 - AI 棋力四档、执红 / 执黑、实时局面评估条与棋谱记录
-- 智能提示、悔棋、认输、重开；翻转棋盘、音效、背景音乐与多套皮肤
+- 智能提示、悔棋、认输、重开；翻转棋盘、音效与多套皮肤（背景音乐已移除，切到后台不会继续出声）
 - 竖屏优先布局：设置放顶部，操作条 / 形势 / 棋谱放棋盘下方
 
 ## 本地运行
@@ -40,12 +40,17 @@ python -m http.server 8000
 | `sw.js` | Service Worker，离线缓存 |
 | `icons/icon-192.png` / `icon-512.png` | 主屏幕图标 |
 | `.github/workflows/deploy.yml` | 校验 → 组装 `dist/` → 打包 zip → 部署 GitHub Pages |
+| `.github/workflows/android.yml` | Capacitor 生成 Android 工程 → Gradle 编译 debug APK |
+| `capacitor.config.json` / `prepare-web.py` | APK 的 WebView 配置与网页资源预处理 |
 
 ## GitHub Actions 产物
 
-每次 push 到 `main` 会产出两项：
+每次 push 到 `main` 会产出三项：
 
 1. **在线站点**：自动发布到 GitHub Pages
 2. **`xuanqi-pwa-zip`**：可下载的 zip 包（Actions 运行页的 Artifacts 里），解压即是完整静态站点
+3. **`xuanqi-android-apk`**：Android 安装包 `xuanqi-chess.apk`（debug 签名，直接装到手机即可）
+
+APK 由 `.github/workflows/android.yml` 编译，改动 `index.html` / `sw.js` / 图标 / Capacitor 配置后会自动重编；也可以在 Actions 页手动 `Run workflow`。
 
 工作流做了完整性校验（关键文件存在、棋盘 canvas 存在、manifest 已注入），校验不通过就不会部署。

@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'sw.js'
       - 'icons/**'
       - 'capacitor.config.json'
       - 'prepare-web.py'
