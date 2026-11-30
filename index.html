@@ -11,7 +11,7 @@
   --gold:#ffce6a; --txt:#dce7f7; --dim:#7d8db0;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-html,body{height:100%;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   background:var(--bg); color:var(--txt); overflow-x:hidden;
   font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
@@ -153,7 +153,7 @@ canvas#fx{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% -
 .mv-row{display:grid;grid-template-columns:30px 1fr 1fr;gap:6px;padding:4px 5px;border-radius:7px;align-items:center}
 .mv-row:nth-child(odd){background:rgba(255,255,255,.028)}
 .mv-no{color:#5f6f90;font-size:10.5px;font-variant-numeric:tabular-nums}
-.mv{font-family:"KaiTi","STKaiti",serif;font-size:14px;letter-spacing:1px;padding:1px 5px;border-radius:5px;cursor:default}
+.mv{font-family:"KaiTi","STKaiti",serif;font-size:14px;letter-spacing:1px;padding:1px 5px;border-radius:5px;cursor:default;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mv.r{color:var(--red-soft)}.mv.b{color:var(--cyan-soft)}
 .mv.last{background:rgba(255,206,106,.16);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(255,206,106,.3)}
 .empty-hint{color:#5b6a86;font-size:11.5px;text-align:center;padding:16px 0;letter-spacing:1px}
@@ -346,8 +346,10 @@ kbd{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:
   .side-col .panel h3{font-size:10px;letter-spacing:2px;margin-bottom:8px}
   .side-col .panel:nth-child(2){grid-column:auto;order:0}
   #matePanel{grid-column:1/-1}
-  #moveList{max-height:92px;font-size:12px}
-  .mv{font-size:13px}
+  #moveList{max-height:92px;font-size:11px}
+  .mv-row{grid-template-columns:18px 1fr 1fr;gap:3px;padding:3px 4px}
+  .mv{font-size:11px;letter-spacing:0;padding:1px 2px}
+  .mv-no{font-size:9px}
   .eval-row{font-size:10px;gap:5px}
   .eval-bar{height:8px}
   #opsPanel{
@@ -431,8 +433,10 @@ body{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .side-col .panel h3{font-size:10px;letter-spacing:2px;margin-bottom:8px}
 .side-col .panel:nth-child(2){grid-column:auto;order:0}
 #matePanel{grid-column:1/-1}
-#moveList{max-height:112px;font-size:12px}
-.mv{font-size:13px}
+#moveList{max-height:112px;font-size:11px}
+.mv-row{grid-template-columns:18px 1fr 1fr;gap:3px;padding:3px 4px}
+.mv{font-size:11px;letter-spacing:0;padding:1px 2px}
+.mv-no{font-size:9px}
 .eval-row{font-size:10px;gap:5px}
 .eval-bar{height:8px}
 .eval-num{min-width:36px;font-size:10px}
