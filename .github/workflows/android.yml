@@ -92,7 +92,7 @@ jobs:
             echo "GITEE_TOKEN 未配置，跳过 Gitee 同步"
             exit 0
           fi
-          USER="bihailantian655"
+          USER="a1060356814"
           REPO="xuanqi-chess"
           STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           SHA="${GITHUB_SHA::7}"

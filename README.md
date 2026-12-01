@@ -66,13 +66,13 @@ APK 启动后每天会检查一次该 Release，发现新版本会弹窗提示�
 GitHub 在国内偶尔连不上，建议再配一个 Gitee 镜像（一次性配置）：
 
 1. 在 [Gitee](https://gitee.com) 新建**公开**仓库 `xuanqi-chess`
-   （用户名需用 `bihailantian655`，与 App 内置地址一致；若不同请改 `index.html` 里的 `GITEE_REPO`）
+   （用户名需用 `a1060356814`，与 App 内置地址一致；若不同请改 `index.html` 里的 `GITEE_REPO`）
 2. 打开 [私人令牌页面](https://gitee.com/profile/personal_access_tokens) 生成令牌，勾选 `projects` 权限
 3. 在 GitHub 仓库 `Settings → Secrets and variables → Actions` 新建 secret `GITEE_TOKEN`，值为上一步的令牌
 4. 手动 `Run workflow` 或下次 push 后，APK 会同步到：
 
 ```
-https://gitee.com/bihailantian655/xuanqi-chess/raw/master/apk/xuanqi-chess.apk
+https://gitee.com/a1060356814/xuanqi-chess/raw/master/apk/xuanqi-chess.apk
 ```
 
 App 启动时**优先查 Gitee**，不通才退回 GitHub；两个都不通就静默跳过，绝不影响下棋。
